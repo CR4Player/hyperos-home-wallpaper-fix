@@ -65,7 +65,8 @@ jobs:
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           unzip -l "$APK" | grep "assets/xposed_init"
-          if "$BUILD_TOOLS/dexdump" -f "$APK" | grep -q "Lde/robv/android/xposed/"; then
+          "$BUILD_TOOLS/dexdump" "$APK" | grep "Class descriptor"
+          if "$BUILD_TOOLS/dexdump" "$APK" | grep -qE "Class descriptor.*Lde/robv/android/xposed/"; then
             echo "ERROR: Xposed stub classes leaked into classes.dex!"
             exit 1
           fi
